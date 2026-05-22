@@ -1,0 +1,85 @@
+<div class="incident-details-page">
+  <nav class="details-toolbar">
+    <button type="button" class="back-button" (click)="goBack()">← Back</button>
+    <h1>Incident details</h1>
+  </nav>
+
+  @if (isLoading()) {
+    <section class="details-state details-loading">
+      <app-loading />
+      <p>Loading incident details...</p>
+    </section>
+  }
+
+  @if (hasError()) {
+    <section class="details-state details-error">
+      <div class="error-panel">
+        <h2>Unable to load incident</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="retry-button" (click)="retry()">Retry</button>
+      </div>
+    </section>
+  }
+
+  @if (isLoaded() && incident(); as inc) {
+    <section class="details-card">
+      <div class="details-header">
+        <div>
+          <span class="label severity" [class]="'label severity ' + severityClass(inc.severity)">{{ inc.severity }}</span>
+          <span class="label status" [class]="'label status ' + statusClass(inc.status)">{{ inc.status }}</span>
+        </div>
+        <div>
+          <button type="button" class="back-button" (click)="goBack()">Back</button>
+        </div>
+      </div>
+
+      <h2 class="incident-title">{{ inc.title }}</h2>
+      <p class="incident-description">{{ inc.description }}</p>
+
+      <dl class="incident-meta">
+        <div class="meta-row">
+          <dt>ID</dt>
+          <dd>{{ inc.id }}</dd>
+        </div>
+        <div class="meta-row">
+          <dt>Service</dt>
+          <dd>{{ inc.service }}</dd>
+        </div>
+        <div class="meta-row">
+          <dt>Created</dt>
+          <dd>{{ inc.createdAt | date:'medium' }}</dd>
+        </div>
+        <div class="meta-row">
+          <dt>Last updated</dt>
+          <dd>{{ inc.updatedAt | date:'medium' }}</dd>
+        </div>
+      </dl>
+
+      <div class="status-panel">
+        <label for="incident-status">Update status</label>
+        <select
+          id="incident-status"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)">
+          @for (statusItem of status; track statusItem) {
+            <option [value]="statusItem">{{ statusItem }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          class="save-button"
+          [disabled]="!statusChanged() || saveState() === 'saving'"
+          (click)="updatedStatus()">
+          {{ saveState() === 'saving' ? 'Saving...' : 'Save status' }}
+        </button>
+      </div>
+
+      @if (saveState() === 'saved') {
+        <p class="save-message">Status saved successfully.</p>
+      }
+      @if (saveState() === 'error') {
+        <p class="save-error">{{ errorMessage() }}</p>
+      }
+    </section>
+  }
+</div>

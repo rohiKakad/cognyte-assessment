@@ -1,0 +1,82 @@
+<div class="incident-dashboard">
+  <header class="dashboard-header">
+    <div>
+      <h1>Incident Dashboard</h1>
+      <p class="dashboard-summary">
+        Showing {{ filteredIncidents().length }} of {{ allIncidents().length }} incidents
+      </p>
+    </div>
+    <div class="dashboard-meta">
+      <span class="dashboard-count">Total incidents: {{ allIncidents().length }}</span>
+      <span class="dashboard-count">Filtered incidents: {{ filteredIncidents().length }}</span>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <section class="dashboard-state dashboard-loading">
+      <app-loading />
+      <p>Loading incidents...</p>
+    </section>
+  }
+
+  @if (hasError()) {
+    <section class="dashboard-state dashboard-error">
+      <div class="error-panel">
+        <h2>Unable to load incidents</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="retry-button" (click)="loadIncidents()">Retry</button>
+      </div>
+    </section>
+  }
+
+  @if (isLoaded()) {
+    <section class="dashboard-content">
+      <app-incident-filter
+        [services]="services()"
+        (filterChange)="applyFilter($event)"
+      />
+
+      <div class="incident-list-summary">
+        <p>
+          Showing <strong>{{ filteredIncidents().length }}</strong> incidents
+          from a total of <strong>{{ allIncidents().length }}</strong>.
+        </p>
+        @if (filteredIncidents().length === 0) {
+          <p>No incidents match the current filters.</p>
+        }
+      </div>
+
+      @if (filteredIncidents().length > 0) {
+        <ul class="incident-table">
+          <li class="incident-row incident-row-header">
+            <span>Title / ID</span>
+            <span>Service</span>
+            <span>Severity</span>
+            <span>Status</span>
+            <span>Updated</span>
+          </li>
+          @for (incident of filteredIncidents(); track incident.id) {
+            <li class="incident-row" (click)="openIncident(incident)">
+              <span class="incident-title">
+                <strong>{{ incident.title }}</strong>
+                <small>{{ incident.id }}</small>
+              </span>
+              <span>{{ incident.service }}</span>
+              <span>
+                <span class="severity-tag" [class]="'severity-tag ' + severityClass(incident.severity)">
+                  {{ formatLabel(incident.severity) }}
+                </span>
+              </span>
+              <span>
+                <span class="status-tag" [class]="'status-tag ' + statusClass(incident.status)">
+                  {{ formatLabel(incident.status) }}
+                </span>
+              </span>
+              <span>{{ incident.updatedAt | date:'short' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

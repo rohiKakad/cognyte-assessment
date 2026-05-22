@@ -1,0 +1,56 @@
+<div class="incident-filter-panel">
+  <div class="filter-row">
+    <label for="search">Search by title or ID</label>
+    <input
+      id="search"
+      type="text"
+      placeholder="Search by title or ID"
+      [(ngModel)]="filter.search"
+      (ngModelChange)="onFilterChange()"
+      aria-label="Search incidents by title or ID"
+    />
+  </div>
+
+  <div class="filter-row group">
+    <div class="filter-field">
+      <label for="status">Filter by status</label>
+      <select id="status" [(ngModel)]="filter.status" (ngModelChange)="onFilterChange()">
+        <option value="">All status</option>
+        @for (statusItem of statuses; track statusItem) {
+          <option [value]="statusItem">{{ formatLabel(statusItem) }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="severity">Filter by severity</label>
+      <select id="severity" [(ngModel)]="filter.severity" (ngModelChange)="onFilterChange()">
+        <option value="">All severities</option>
+        @for (severityItem of severities; track severityItem) {
+          <option [value]="severityItem">{{ formatLabel(severityItem) }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="service">Filter by service</label>
+      <select id="service" [(ngModel)]="filter.service" (ngModelChange)="onFilterChange()">
+        <option value="">All services</option>
+        @for (serviceItem of services; track serviceItem) {
+          <option [value]="serviceItem">{{ serviceItem }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-actions">
+    <button
+      type="button"
+      class="clear-filter-button"
+      [disabled]="!hasActiveFilters"
+      (click)="reset()"
+    >
+      Clear filters
+    </button>
+  </div>
+</div>
